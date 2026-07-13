@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growing Garden — A Team Reflection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   GROWING GARDEN — DESIGN TOKENS
+   ============================================================ */
+:root{
+  --cat-yellow: #FFCD11;
+  --cat-yellow-deep: #C79A00;
+  --ink: #2B2A27;
+  --ink-soft: #58554E;
+  --surface: #FFFFFF;
+  --surface-warm: #F7F4EE;
+  --surface-warm-2: #F0ECE2;
+  --border: #E4DFD3;
+  --sage: #7FA98C;
+  --sage-deep: #4C7A5D;
+  --earth: #8C6A52;
+  --green: #3F7D4F;
+  --focus-ring: #A67D00;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-1: 0 1px 2px rgba(43,42,39,0.04), 0 2px 8px rgba(43,42,39,0.05);
+  --shadow-2: 0 4px 16px rgba(43,42,39,0.08), 0 1px 3px rgba(43,42,39,0.06);
+  --ease: cubic-bezier(.22,.68,0,1);
+}
+
+*,*::before,*::after{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--surface-warm);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  line-height:1.5;
+}
+h1,h2,h3,p{ margin:0; }
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+
+button{ font-family:inherit; cursor:pointer; }
+:focus-visible{
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+.app-shell{
+  max-width: 980px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 20px 24px 8px;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  font-weight:700; font-size:15px; color: var(--ink-soft);
+}
+.brand .dot{
+  width:10px; height:10px; border-radius:50%; background: var(--cat-yellow);
+  box-shadow: 0 0 0 4px rgba(255,205,17,0.25);
+}
+.step-text{ font-size:13px; color: var(--ink-soft); font-weight:500; }
+.reset-link{
+  background:none; border:none; color: var(--ink-soft); font-size:13px;
+  text-decoration: underline; padding:8px; min-height:44px; display:flex; align-items:center;
+}
+.reset-link:hover{ color: var(--ink); }
+
+main#screens{ flex:1; padding: 8px 24px 64px; }
+
+.screen{ display:none; }
+.screen.active{
+  display:block;
+  animation: fadeInUp 480ms var(--ease);
+}
+@keyframes fadeInUp{
+  from{ opacity:0; transform: translateY(10px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+/* ============================================================
+   TYPOGRAPHY HELPERS
+   ============================================================ */
+.eyebrow{
+  font-size:13px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase;
+  color: var(--sage-deep);
+}
+h1.display{
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight:800;
+  letter-spacing:-0.02em;
+  color: var(--ink);
+  margin-top:10px;
+}
+h2.section-title{
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+.subtitle{
+  font-size:17px;
+  color: var(--ink-soft);
+  max-width: 560px;
+  margin-top:14px;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding: 0 26px;
+  border-radius: 999px;
+  font-weight:600; font-size:15px;
+  border: 1px solid transparent;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), background 200ms var(--ease);
+}
+.btn:active{ transform: scale(0.97); }
+.btn-primary{
+  background: var(--cat-yellow);
+  color: #2B2A27;
+  box-shadow: var(--shadow-1);
+}
+.btn-primary:hover{ box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.btn-primary:disabled{
+  background: #EFE9D8; color: #B4AF9F; cursor:not-allowed; box-shadow:none; transform:none;
+}
+.btn-secondary{
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--border);
+}
+.btn-secondary:hover{ background: var(--surface-warm-2); }
+
+.actions-row{ display:flex; gap:12px; margin-top:32px; flex-wrap:wrap; align-items:center; }
+
+/* ============================================================
+   LANDING
+   ============================================================ */
+.landing-wrap{ padding: 48px 0 24px; max-width: 640px; }
+.landing-points{
+  margin-top: 28px; display:flex; flex-direction:column; gap:10px;
+}
+.landing-point{
+  display:flex; align-items:center; gap:10px; font-size:15px; color: var(--ink-soft);
+}
+.landing-point svg{ flex-shrink:0; }
+
+/* ============================================================
+   CARDS / GRIDS
+   ============================================================ */
+.card{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.participant-grid{
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+  gap:14px; margin-top:28px;
+}
+.participant-card{
+  padding:18px; text-align:left;
+  display:flex; flex-direction:column; gap:10px;
+  background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-md);
+  transition: border-color 200ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease);
+  min-height:44px;
+}
+.participant-card:hover{ border-color: var(--sage); box-shadow: var(--shadow-1); transform: translateY(-2px); }
+.participant-card.selected{ border-color: var(--cat-yellow-deep); background: #FFFCF0; }
+.avatar{
+  width:48px; height:48px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:16px; color:#fff; flex-shrink:0;
+}
+.p-top{ display:flex; align-items:center; gap:12px; }
+.p-name{ font-weight:700; font-size:15px; overflow-wrap:anywhere; }
+.p-role{ font-size:13px; color: var(--ink-soft); overflow-wrap:anywhere; }
+.p-select-btn{
+  align-self:flex-start; margin-top:2px;
+  font-size:13px; font-weight:600; color: var(--sage-deep);
+  background:none; border:1px solid var(--sage); padding:8px 14px; border-radius:999px;
+  min-height:36px;
+}
+.participant-card.selected .p-select-btn{ background: var(--sage); color:#fff; border-color:var(--sage); }
+
+details.edit-json{ margin-top:28px; }
+details.edit-json summary{
+  cursor:pointer; font-size:13px; color: var(--ink-soft); font-weight:600; padding:8px 0; min-height:44px; display:flex; align-items:center;
+}
+.json-panel{ margin-top:10px; }
+textarea.json-input{
+  width:100%; min-height:180px; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size:13px; padding:14px; border-radius: var(--radius-sm); border:1px solid var(--border);
+  background: var(--surface-warm-2); color: var(--ink);
+}
+.json-msg{ font-size:13px; margin-top:8px; min-height:18px; }
+.json-msg.error{ color:#9A3B12; }
+.json-msg.success{ color: var(--sage-deep); }
+
+/* ============================================================
+   SEED PACKET PICKER
+   ============================================================ */
+.picker-prompt{ margin-bottom: 6px; }
+.picker-hint{ font-size:14px; color: var(--ink-soft); margin-top:6px; }
+.packet-grid{
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr));
+  gap:12px; margin-top:24px;
+}
+.packet{
+  text-align:left; padding:16px; border-radius: var(--radius-md);
+  background: var(--surface); border:1px solid var(--border);
+  display:flex; flex-direction:column; gap:8px; min-height:44px;
+  transition: border-color 200ms var(--ease), transform 200ms var(--ease), background 200ms var(--ease);
+}
+.packet:hover{ border-color: var(--sage); transform: translateY(-2px); }
+.packet.selected{
+  border-color: var(--cat-yellow-deep); background: #FFFCF0;
+}
+.packet-icon{ width:30px; height:30px; }
+.packet-title{ font-weight:700; font-size:14.5px; }
+.packet-desc{ font-size:12.5px; color: var(--ink-soft); line-height:1.4; }
+.packet.selected .packet-checkmark{ opacity:1; transform: scale(1); }
+.packet-top-row{ display:flex; align-items:flex-start; justify-content:space-between; }
+.packet-checkmark{
+  opacity:0; transform: scale(0.6);
+  transition: all 220ms var(--ease);
+  width:20px;height:20px; border-radius:50%; background: var(--sage-deep);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+
+.basket{
+  margin-top: 28px; padding:18px; border-radius: var(--radius-md);
+  background: var(--surface-warm-2); border:1px dashed var(--border);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-height:64px;
+}
+.basket-label{ font-size:13px; font-weight:600; color: var(--ink-soft); margin-right:6px; }
+.basket-chip{
+  display:flex; align-items:center; gap:6px;
+  background: var(--surface); border:1px solid var(--border); border-radius:999px;
+  padding:8px 12px 8px 10px; font-size:13px; font-weight:600;
+  animation: chipIn 380ms var(--ease);
+  min-height:36px;
+}
+.basket-chip button{
+  background:none; border:none; color: var(--ink-soft); font-size:15px; line-height:1; padding:2px;
+}
+@keyframes chipIn{
+  from{ opacity:0; transform: translateY(-10px) scale(0.85); }
+  to{ opacity:1; transform: translateY(0) scale(1); }
+}
+.basket-empty{ font-size:13px; color: var(--ink-soft); font-style:italic; }
+
+/* ============================================================
+   APPRECIATION HEADER
+   ============================================================ */
+.appreciate-target{
+  display:flex; align-items:center; gap:14px; margin-top:6px;
+}
+.appreciate-progress{ font-size:13px; color: var(--ink-soft); margin-top:4px; }
+
+/* ============================================================
+   GARDEN / SVG
+   ============================================================ */
+.garden-card{ padding: 28px; margin-top: 22px; }
+.garden-card-header{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+.garden-svg-wrap{ position:relative; margin-top:10px; }
+svg.garden-svg{ width:100%; height:auto; display:block; }
+.plant-group{ cursor:pointer; }
+.plant-group:focus-visible{ outline: 3px solid var(--focus-ring); outline-offset:4px; border-radius:8px; }
+
+.flower-tooltip{
+  position:absolute; pointer-events:none;
+  background: var(--ink); color:#fff; font-size:13px; font-weight:500;
+  padding:8px 12px; border-radius:10px; max-width:240px;
+  box-shadow: var(--shadow-2);
+  opacity:0; transform: translate(-50%, -8px); transition: opacity 160ms ease, transform 160ms ease;
+  z-index:10;
+}
+.flower-tooltip.visible{ opacity:1; transform: translate(-50%, -14px); }
+.flower-tooltip::after{
+  content:''; position:absolute; left:50%; bottom:-5px; transform: translateX(-50%);
+  border-width:5px 5px 0 5px; border-style:solid; border-color: var(--ink) transparent transparent transparent;
+}
+
+.reflection-card{ margin-top:18px; padding:26px; }
+.reflection-list{ list-style:none; padding:0; margin:14px 0 0; display:flex; flex-direction:column; gap:8px; }
+.reflection-list li{ font-size:15px; display:flex; gap:10px; align-items:baseline; }
+.reflection-list li strong{ font-weight:700; }
+.reflection-tag{ display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color: var(--sage-deep); }
+
+/* ============================================================
+   REVEAL SEQUENCE
+   ============================================================ */
+.reveal-stage{
+  min-height: 340px; display:flex; align-items:center; justify-content:center; position:relative;
+}
+.reveal-message{
+  font-size: clamp(20px, 3vw, 28px); font-weight:600; color: var(--ink);
+  text-align:center; max-width:520px; opacity:0;
+  transition: opacity 600ms ease, transform 600ms ease;
+  transform: translateY(6px);
+}
+.reveal-message.show{ opacity:1; transform: translateY(0); }
+.reveal-garden-holder{ opacity:0; transition: opacity 800ms ease; width:100%; }
+.reveal-garden-holder.show{ opacity:1; }
+
+/* ============================================================
+   FOREST / MEADOW
+   ============================================================ */
+.forest-grid{
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 4px 8px;
+}
+.forest-patch{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  padding: 6px 4px 12px; border-radius: var(--radius-sm);
+  transition: background 200ms var(--ease);
+}
+.forest-patch:hover, .forest-patch:focus-within{ background: var(--surface-warm-2); }
+.forest-patch svg{ width:100%; height:auto; display:block; }
+.forest-patch .patch-label{
+  font-size:12.5px; font-weight:600; color: var(--ink-soft); margin-top:2px;
+  line-height:1.3; max-width:100%;
+}
+
+/* ============================================================
+   PROGRESS DOTS (wayfinding, not scoring)
+   ============================================================ */
+.progress-dots{ display:flex; gap:6px; margin-top:4px; }
+.progress-dots span{ width:6px; height:6px; border-radius:50%; background: var(--border); }
+.progress-dots span.done{ background: var(--sage); }
+.progress-dots span.current{ background: var(--cat-yellow-deep); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+@media (max-width: 560px){
+  main#screens{ padding: 8px 16px 48px; }
+  .app-header{ padding: 16px 16px 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand"><span class="dot" aria-hidden="true"></span> Growing Garden</div>
+    <div style="display:flex; align-items:center; gap:16px;">
+      <span class="step-text" id="stepText"></span>
+      <button class="reset-link" id="resetBtn" type="button">Start over</button>
+    </div>
+  </header>
+
+  <main id="screens">
+
+    <!-- ============ SCREEN 1: LANDING ============ -->
+    <section class="screen active" id="screen-landing" aria-labelledby="landingTitle">
+      <div class="landing-wrap">
+        <p class="eyebrow">A Caterpillar team reflection</p>
+        <h1 class="display" id="landingTitle">Growing Garden</h1>
+        <p class="subtitle">Every teammate helps another person's garden grow. Take a few minutes to reflect on your own aspirations, and appreciate the strengths you experience in others.</p>
+        <div class="landing-points">
+          <div class="landing-point">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#4C7A5D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            No rankings.
+          </div>
+          <div class="landing-point">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#4C7A5D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            No scores.
+          </div>
+          <div class="landing-point">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#4C7A5D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Only growth.
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="beginBtn" type="button">Begin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2: PARTICIPANT SETUP ============ -->
+    <section class="screen" id="screen-setup" aria-labelledby="setupTitle">
+      <p class="eyebrow">Step 1</p>
+      <h2 class="section-title" id="setupTitle">Which garden is yours?</h2>
+      <p class="subtitle">Choose your name so we can grow the right garden for you. Everyone else on the team will do the same on their own device.</p>
+      <div class="participant-grid" id="participantGrid" role="list"></div>
+
+      <details class="edit-json">
+        <summary>Edit team roster (JSON)</summary>
+        <div class="json-panel">
+          <label class="sr-only" for="jsonInput">Team roster JSON</label>
+          <textarea class="json-input" id="jsonInput" spellcheck="false"></textarea>
+          <div class="actions-row" style="margin-top:12px;">
+            <button class="btn btn-secondary" id="applyJsonBtn" type="button">Apply changes</button>
+          </div>
+          <p class="json-msg" id="jsonMsg" role="status"></p>
+        </div>
+      </details>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="setupContinueBtn" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 3: SELF REFLECTION ============ -->
+    <section class="screen" id="screen-self" aria-labelledby="selfTitle">
+      <p class="eyebrow">Step 2</p>
+      <h2 class="section-title" id="selfTitle">What would you love to become known for in this team over time?</h2>
+      <p class="subtitle picker-prompt">Choose exactly three seed packets. These are your hopes for your own garden.</p>
+      <p class="picker-hint" id="selfHint" role="status">0 of 3 chosen</p>
+      <div class="packet-grid" id="selfPacketGrid"></div>
+
+      <div class="basket" id="selfBasket" aria-label="Your chosen seeds">
+        <span class="basket-label">Your basket:</span>
+        <span class="basket-empty" id="selfBasketEmpty">Nothing chosen yet</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="selfContinueBtn" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 4: APPRECIATION ============ -->
+    <section class="screen" id="screen-appreciate" aria-labelledby="appreciateTitle">
+      <p class="eyebrow" id="appreciateEyebrow">Step 3</p>
+      <h2 class="section-title" id="appreciateTitle">Which three strengths naturally come to mind?</h2>
+      <p class="subtitle" id="appreciateSubtitle">Your answers are anonymous. Nobody will know which strengths you chose for them.</p>
+      <p class="appreciate-progress" id="appreciateProgress"></p>
+      <p class="picker-hint" id="appreciateHint" role="status">0 of 3 chosen</p>
+      <div class="packet-grid" id="appreciatePacketGrid"></div>
+
+      <div class="basket" id="appreciateBasket" aria-label="Seeds you're planting">
+        <span class="basket-label">Planting for them:</span>
+        <span class="basket-empty" id="appreciateBasketEmpty">Nothing chosen yet</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="appreciateContinueBtn" type="button" disabled>Plant these seeds</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 5: GARDEN GROWTH REVEAL ============ -->
+    <section class="screen" id="screen-reveal" aria-labelledby="revealTitle">
+      <p class="eyebrow">Your garden</p>
+      <h2 class="section-title" id="revealTitle">Someone has been tending to your garden.</h2>
+      <div class="reveal-stage" id="revealStage">
+        <p class="reveal-message" id="revealMessage" aria-live="polite"></p>
+        <div class="reveal-garden-holder" id="revealGardenHolder"></div>
+      </div>
+      <div class="actions-row" id="revealActions" style="display:none;">
+        <button class="btn btn-primary" id="revealContinueBtn" type="button">See my full garden</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 6: REFLECTION ============ -->
+    <section class="screen" id="screen-reflection" aria-labelledby="reflectionTitle">
+      <p class="eyebrow">Your garden today</p>
+      <h2 class="section-title" id="reflectionTitle">Growing beautifully.</h2>
+      <p class="subtitle">Outline flowers are hopes still taking root. Wildflowers are strengths your teammates already notice. Full blooms are both at once.</p>
+      <div id="reflectionGardenMount"></div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="forestBtn" type="button">Walk through the team's garden forest</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 7: GARDEN FOREST (bonus) ============ -->
+    <section class="screen" id="screen-forest" aria-labelledby="forestTitle">
+      <p class="eyebrow">The whole team</p>
+      <h2 class="section-title" id="forestTitle">One shared meadow.</h2>
+      <p class="subtitle">Every patch below is a strength someone on the team has planted for a teammate this session. A fuller, bigger patch simply means more teammates have noticed it — there's no count to compare, just growth happening side by side.</p>
+      <div class="card garden-card" id="forestMount"></div>
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="backToReflectionBtn" type="button">Back to my garden</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="tooltip" class="flower-tooltip" role="status"></div>
+<div id="liveRegion" class="sr-only" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   GROWING GARDEN — APPLICATION SCRIPT
+   Organized in sections:
+   1. Data (participants + strength catalog)
+   2. Utilities (seeded hashing, phrasing helpers)
+   3. Application state
+   4. Mock data generation (simulated prior team activity)
+   5. Flower / garden SVG rendering engine
+   6. Screen renderers
+   7. Strength picker component (shared by self + appreciation screens)
+   8. Navigation + event wiring
+   9. Init
+   ================================================================ */
+
+/* ---------------- 1. DATA ---------------- */
+
+const AVATAR_COLORS = ['#7FA98C','#8C6A52','#C9A24B','#7C93A8','#B98C7A','#6F9C82','#A98C8C','#8C8C6F'];
+
+let PARTICIPANTS = [
+  { id:'p1', name:'Amara Okafor',      role:'Product Designer' },
+  { id:'p2', name:'Daniel Reyes',      role:'Mechanical Engineer' },
+  { id:'p3', name:'Priya Nair',        role:'UX Researcher' },
+  { id:'p4', name:'Tom Whitfield',     role:'Software Engineer' },
+  { id:'p5', name:'Sofia Marchetti',   role:'Program Manager' },
+  { id:'p6', name:'Jamal Carter',      role:'Service Designer' },
+  { id:'p7', name:'Elena Kowalski',    role:'Data Analyst' },
+  { id:'p8', name:'Wei Zhang',         role:'Design Lead' },
+];
+
+const STRENGTHS = [
+  { id:'empathy',        label:'Customer Empathy',   desc:'Understanding what people truly need.' },
+  { id:'systems',        label:'Systems Thinking',    desc:'Seeing how the pieces connect.' },
+  { id:'research',       label:'Research',            desc:'Asking good questions and listening well.' },
+  { id:'storytelling',   label:'Storytelling',        desc:'Making ideas easy to feel and remember.' },
+  { id:'accessibility',  label:'Accessibility',       desc:'Designing so everyone can take part.' },
+  { id:'visual',         label:'Visual Design',       desc:'Crafting clarity and beauty.' },
+  { id:'facilitation',   label:'Facilitation',        desc:'Guiding a group toward a shared answer.' },
+  { id:'leadership',     label:'Leadership',          desc:'Bringing out the best in others.' },
+  { id:'innovation',     label:'Innovation',          desc:'Finding new paths forward.' },
+  { id:'problemsolving', label:'Problem Solving',     desc:'Untangling the hard parts calmly.' },
+  { id:'curiosity',      label:'Curiosity',           desc:'Wondering "what if" out loud.' },
+  { id:'craft',          label:'Craft',               desc:'Caring about the smallest details.' },
+  { id:'collaboration',  label:'Collaboration',       desc:'Making the work feel shared.' },
+  { id:'mentorship',     label:'Mentorship',          desc:'Helping others grow with patience.' },
+  { id:'ai',             label:'AI',                  desc:'Exploring what intelligent tools make possible.' },
+  { id:'dataliteracy',   label:'Data Literacy',       desc:'Finding the story inside the numbers.' },
+  { id:'strategy',       label:'Strategic Thinking',  desc:"Connecting today's work to tomorrow's goals." },
+  { id:'designsystems',  label:'Design Systems',      desc:'Building the pieces so others can build faster.' },
+  { id:'communication',  label:'Communication',       desc:'Saying the right thing at the right time.' },
+  { id:'service',        label:'Service Design',      desc:'Shaping experiences across every touchpoint.' },
+  { id:'interaction',    label:'Interaction Design',  desc:'Designing how something responds and feels.' },
+  { id:'content',        label:'Content Design',      desc:'Choosing words that guide and reassure.' },
+  { id:'prototyping',    label:'Prototyping',         desc:'Making ideas touchable, fast.' },
+  { id:'experimentation',label:'Experimentation',     desc:'Testing gently, learning quickly.' },
+  { id:'criticalthinking',label:'Critical Thinking',  desc:'Questioning assumptions before accepting them.' },
+];
+
+const HUES = ['#FFCD11','#7FA98C','#8C6A52','#4C8B5D','#C98B93','#8CA3B9','#D9A441','#6F9C82'];
+const QUOTE_TEMPLATES = [
+  (l)=>`I noticed your ${l.toLowerCase()}.`,
+  (l)=>`I rely on your ${l.toLowerCase()}.`,
+  (l)=>`I appreciate your ${l.toLowerCase()}.`,
+  (l)=>`Your ${l.toLowerCase()} made a difference.`,
+  (l)=>`I admire your ${l.toLowerCase()}.`,
+];
+
+/* ---------------- 2. UTILITIES ---------------- */
+
+function hashStr(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (h * 31 + str.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+function seededRandom(seed){
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function(){
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function initials(name){
+  return name.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+
+function avatarColor(id){ return AVATAR_COLORS[hashStr(id) % AVATAR_COLORS.length]; }
+
+function speciesFor(strengthId){
+  const h = hashStr(strengthId);
+  return {
+    petals: 5 + (h % 4),
+    shape: ['round','pointed','star'][h % 3],
+    hue: HUES[Math.floor(h/7) % HUES.length],
+  };
+}
+
+function stageForCount(count){
+  if (count <= 0) return 'soil';
+  if (count === 1) return 'sprout';
+  if (count === 2) return 'leaf';
+  if (count === 3) return 'bud';
+  if (count === 4) return 'bloom';
+  return 'largeFlower';
+}
+
+function vaguePhrase(count, label){
+  const l = label.toLowerCase();
+  if (count <= 0) return `Still growing — nobody has noticed your ${l} yet. Plenty of room to bloom.`;
+  if (count === 1) return `One teammate appreciates your ${l}.`;
+  if (count <= 3) return `A few teammates appreciate your ${l}.`;
+  if (count <= 6) return `Several teammates appreciate your ${l}.`;
+  return `Many teammates appreciate your ${l}.`;
+}
+
+function growthWord(count){
+  if (count <= 0) return 'A future bloom';
+  if (count === 1) return 'Just beginning to sprout';
+  if (count === 2) return 'Taking root';
+  if (count === 3) return 'Emerging';
+  if (count === 4) return 'Blooming';
+  return 'In full bloom';
+}
+
+/* ---------------- 3. APPLICATION STATE ---------------- */
+
+const state = {
+  screen: 'screen-landing',
+  currentUserId: null,
+  selfSelection: new Set(),
+  appreciationQueue: [],
+  appreciationIndex: 0,
+  appreciationSelection: new Set(),
+  garden: {}, // { participantId: { aspirations:[ids], received:{strengthId:count} } }
+};
+
+/* ---------------- 4. MOCK DATA GENERATION ---------------- */
+
+function buildMockGarden(participants){
+  const garden = {};
+  participants.forEach((p, idx) => {
+    const rand = seededRandom(hashStr(p.id) + 17);
+    // pick 3 aspirations deterministically
+    const shuffled = [...STRENGTHS].sort(() => rand() - 0.5);
+    const aspirations = shuffled.slice(0, 3).map(s => s.id);
+    // simulate 4-9 strengths already received from "prior" teammate rounds
+    const received = {};
+    STRENGTHS.forEach(s => { received[s.id] = 0; });
+    const receivedCount = 4 + Math.floor(rand() * 6);
+    const pool = [...STRENGTHS].sort(() => rand() - 0.5).slice(0, receivedCount);
+    pool.forEach(s => {
+      received[s.id] = 1 + Math.floor(rand() * 6);
+    });
+    // ensure at least one aspiration overlaps with something received, for a richer demo
+    if (rand() > 0.3) {
+      received[aspirations[0]] = Math.max(received[aspirations[0]], 2 + Math.floor(rand()*4));
+    }
+    garden[p.id] = { aspirations, received };
+  });
+  return garden;
+}
+
+/* ---------------- 5. FLOWER / GARDEN SVG ENGINE ---------------- */
+
+function plantMarkup(cx, baseY, scale, species, mode, stage, uid){
+  const s = Math.max(scale, 0.28);
+  const stemTopY = baseY - 34*s;
+  let out = '';
+
+  // stem (present from 'sprout' stage upward, or always for outline/wildflower)
+  if (stage !== 'soil' || mode === 'outline'){
+    out += `<path d="M ${cx} ${baseY} Q ${cx-4} ${baseY-18*s} ${cx} ${stemTopY}" stroke="#6F9C82" stroke-width="${2.2*s}" fill="none" stroke-linecap="round"/>`;
+  }
+
+  // leaves from 'leaf' stage upward (or always for outline)
+  if (mode === 'outline' || ['leaf','bud','bloom','largeFlower'].includes(stage)){
+    out += `<ellipse cx="${cx-7*s}" cy="${baseY-16*s}" rx="${7*s}" ry="${3.2*s}" fill="#8FBF98" opacity="0.85" transform="rotate(-25 ${cx-7*s} ${baseY-16*s})"/>`;
+    out += `<ellipse cx="${cx+7*s}" cy="${baseY-22*s}" rx="${6*s}" ry="${3*s}" fill="#8FBF98" opacity="0.75" transform="rotate(25 ${cx+7*s} ${baseY-22*s})"/>`;
+  }
+
+  // head
+  if (mode === 'outline'){
+    // hope not yet grown: dashed outline flower head
+    let petals = '';
+    for (let i=0;i<species.petals;i++){
+      const ang = (360/species.petals)*i;
+      petals += `<g transform="rotate(${ang} ${cx} ${stemTopY})"><ellipse cx="${cx}" cy="${stemTopY-9*s}" rx="4.5" ry="9" fill="none" stroke="${species.hue}" stroke-width="1.6" stroke-dasharray="2.5,2.5" opacity="0.85"/></g>`;
+    }
+    out += petals + `<circle cx="${cx}" cy="${stemTopY}" r="4" fill="none" stroke="${species.hue}" stroke-width="1.6" stroke-dasharray="2,2"/>`;
+  } else if (stage === 'bud'){
+    out += `<circle cx="${cx}" cy="${stemTopY}" r="${6*s}" fill="${species.hue}" opacity="0.9"/>`;
+  } else if (stage === 'bloom' || stage === 'largeFlower'){
+    const petalScale = mode === 'wildflower' ? 0.72 : (stage === 'largeFlower' ? 1.15 : 1);
+    const petalCount = mode === 'wildflower' ? 5 : species.petals;
+    let petals = '';
+    for (let i=0;i<petalCount;i++){
+      const ang = (360/petalCount)*i + (mode==='wildflower' ? (hashStr(uid)%40) : 0);
+      petals += `<g transform="rotate(${ang} ${cx} ${stemTopY})"><ellipse cx="${cx}" cy="${stemTopY-9*s*petalScale}" rx="${5*s*petalScale}" ry="${9*s*petalScale}" fill="${species.hue}" opacity="0.92"/></g>`;
+    }
+    out += petals + `<circle cx="${cx}" cy="${stemTopY}" r="${4.5*s*petalScale}" fill="#F4B400" opacity="0.95"/>`;
+  }
+  // 'sprout' stage: stem only, nothing else needed beyond what's already drawn
+
+  return out;
+}
+
+/**
+ * Build the list of plants to render for a participant's garden:
+ * one entry per strength that is either an aspiration or has been received.
+ */
+function plantsForParticipant(participantId){
+  const g = state.garden[participantId];
+  if (!g) return [];
+  const ids = new Set([...g.aspirations, ...Object.keys(g.received).filter(k => g.received[k] > 0)]);
+  const list = [];
+  STRENGTHS.forEach(s => {
+    if (!ids.has(s.id)) return;
+    const inAspiration = g.aspirations.includes(s.id);
+    const count = g.received[s.id] || 0;
+    let mode, stage;
+    if (inAspiration && count > 0){
+      mode = 'bloom';
+      stage = count >= 5 ? 'largeFlower' : 'bloom';
+    } else if (inAspiration){
+      mode = 'outline';
+      stage = 'outline';
+    } else {
+      mode = 'wildflower';
+      stage = stageForCount(count);
+    }
+    list.push({ strength: s, mode, stage, count, inAspiration });
+  });
+  return list;
+}
+
+const STAGE_SCALE = { soil:0.3, sprout:0.45, leaf:0.6, bud:0.75, bloom:0.95, largeFlower:1.2, outline:0.85 };
+
+function renderGardenSVG(participantId, mountEl){
+  const plants = plantsForParticipant(participantId);
+  const width = 720, height = 240, soilY = 205;
+  const n = Math.max(plants.length, 1);
+  const spacing = width / (n + 1);
+
+  let svg = `<svg class="garden-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Garden illustration" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<line x1="0" y1="${soilY}" x2="${width}" y2="${soilY}" stroke="#D8CFB8" stroke-width="2"/>`;
+
+  if (plants.length === 0){
+    svg += `<text x="${width/2}" y="${soilY-20}" text-anchor="middle" font-size="14" fill="#8a8676">This garden is just getting started.</text>`;
+  }
+
+  plants.forEach((pl, i) => {
+    const cx = spacing * (i+1);
+    const species = speciesFor(pl.strength.id);
+    const scale = STAGE_SCALE[pl.stage] || 0.6;
+    const label = `${pl.strength.label}. ${vaguePhrase(pl.count, pl.strength.label)}${pl.inAspiration ? ' This is also something you hope to grow.' : ''}`;
+    svg += `<g class="plant-group" tabindex="0" role="img" aria-label="${label.replace(/"/g,'&quot;')}" data-tip="${label.replace(/"/g,'&quot;')}" style="animation: fadeInUp 600ms ${(i*90)}ms both;">`;
+    svg += plantMarkup(cx, soilY, scale, species, pl.mode, pl.stage, pl.strength.id + participantId);
+    svg += `</g>`;
+  });
+
+  svg += `</svg>`;
+  mountEl.innerHTML = svg;
+  wireTooltips(mountEl);
+}
+
+function wireTooltips(mountEl, selector){
+  const tooltip = document.getElementById('tooltip');
+  mountEl.querySelectorAll(selector || '.plant-group').forEach(g => {
+    const show = (e) => {
+      const rect = g.getBoundingClientRect();
+      tooltip.textContent = g.getAttribute('data-tip');
+      tooltip.style.left = (rect.left + rect.width/2 + window.scrollX) + 'px';
+      tooltip.style.top = (rect.top + window.scrollY) + 'px';
+      tooltip.classList.add('visible');
+    };
+    const hide = () => tooltip.classList.remove('visible');
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('mouseleave', hide);
+    g.addEventListener('focus', show);
+    g.addEventListener('blur', hide);
+  });
+}
+
+/* ---------------- 6. SCREEN RENDERERS ---------------- */
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  state.screen = id;
+  updateStepText();
+  document.getElementById('screens').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+const STEP_LABELS = {
+  'screen-landing': '',
+  'screen-setup': 'Step 1 of 5',
+  'screen-self': 'Step 2 of 5',
+  'screen-appreciate': 'Step 3 of 5',
+  'screen-reveal': 'Step 4 of 5',
+  'screen-reflection': 'Step 5 of 5',
+  'screen-forest': 'Bonus · Garden Forest',
+};
+
+function updateStepText(){
+  document.getElementById('stepText').textContent = STEP_LABELS[state.screen] || '';
+  document.getElementById('liveRegion').textContent = STEP_LABELS[state.screen] || '';
+}
+
+function renderParticipantGrid(){
+  const grid = document.getElementById('participantGrid');
+  grid.innerHTML = '';
+  PARTICIPANTS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'participant-card' + (state.currentUserId === p.id ? ' selected' : '');
+    card.setAttribute('role','listitem');
+    card.innerHTML = `
+      <div class="p-top">
+        <div class="avatar" style="background:${avatarColor(p.id)}">${initials(p.name)}</div>
+        <div>
+          <div class="p-name">${p.name}</div>
+          <div class="p-role">${p.role}</div>
+        </div>
+      </div>
+      <button class="p-select-btn" type="button" data-id="${p.id}">${state.currentUserId === p.id ? 'This is me ✓' : 'This is me'}</button>
+    `;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.p-select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.currentUserId = btn.getAttribute('data-id');
+      renderParticipantGrid();
+      document.getElementById('setupContinueBtn').disabled = false;
+    });
+  });
+}
+
+function seedJsonEditor(){
+  document.getElementById('jsonInput').value = JSON.stringify(PARTICIPANTS, null, 2);
+}
+
+/* ---------------- 7. STRENGTH PICKER COMPONENT ---------------- */
+/* Shared by Self Reflection (Screen 3) and Appreciation (Screen 4) */
+
+function buildPicker({ gridEl, hintEl, basketEl, basketEmptyEl, continueBtn, selectionSet, maxCount, basketLabelVerb }){
+  gridEl.innerHTML = '';
+  STRENGTHS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'packet' + (selectionSet.has(s.id) ? ' selected' : '');
+    btn.setAttribute('data-id', s.id);
+    btn.setAttribute('aria-pressed', selectionSet.has(s.id) ? 'true' : 'false');
+    const species = speciesFor(s.id);
+    btn.innerHTML = `
+      <div class="packet-top-row">
+        <svg class="packet-icon" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="4" y="10" width="22" height="16" rx="3" fill="${species.hue}" opacity="0.18"/>
+          <path d="M15 26 L15 14" stroke="${species.hue}" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15" cy="10" r="5" fill="${species.hue}" opacity="0.85"/>
+        </svg>
+        <span class="packet-checkmark" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+      <div class="packet-title">${s.label}</div>
+      <div class="packet-desc">${s.desc}</div>
+    `;
+    btn.addEventListener('click', () => {
+      if (selectionSet.has(s.id)){
+        selectionSet.delete(s.id);
+      } else {
+        if (selectionSet.size >= maxCount){
+          hintEl.textContent = `Three is just right — tap a chosen seed below to swap it out.`;
+          return;
+        }
+        selectionSet.add(s.id);
+      }
+      refreshPickerUI();
+    });
+    gridEl.appendChild(btn);
+  });
+
+  function refreshPickerUI(){
+    gridEl.querySelectorAll('.packet').forEach(btn => {
+      const id = btn.getAttribute('data-id');
+      const sel = selectionSet.has(id);
+      btn.classList.toggle('selected', sel);
+      btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
+    hintEl.textContent = `${selectionSet.size} of ${maxCount} chosen`;
+    basketEl.querySelectorAll('.basket-chip').forEach(c => c.remove());
+    if (selectionSet.size === 0){
+      basketEmptyEl.style.display = '';
+    } else {
+      basketEmptyEl.style.display = 'none';
+      [...selectionSet].forEach(id => {
+        const s = STRENGTHS.find(x => x.id === id);
+        const chip = document.createElement('span');
+        chip.className = 'basket-chip';
+        chip.innerHTML = `${s.label} <button type="button" aria-label="Remove ${s.label}" data-id="${id}">×</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          selectionSet.delete(id);
+          refreshPickerUI();
+        });
+        basketEl.appendChild(chip);
+      });
+    }
+    continueBtn.disabled = selectionSet.size !== maxCount;
+  }
+
+  refreshPickerUI();
+  return refreshPickerUI;
+}
+
+/* ---------------- SELF REFLECTION SCREEN LOGIC ---------------- */
+
+function initSelfScreen(){
+  state.selfSelection = new Set();
+  buildPicker({
+    gridEl: document.getElementById('selfPacketGrid'),
+    hintEl: document.getElementById('selfHint'),
+    basketEl: document.getElementById('selfBasket'),
+    basketEmptyEl: document.getElementById('selfBasketEmpty'),
+    continueBtn: document.getElementById('selfContinueBtn'),
+    selectionSet: state.selfSelection,
+    maxCount: 3,
+  });
+}
+
+/* ---------------- APPRECIATION SCREEN LOGIC ---------------- */
+
+function beginAppreciationPhase(){
+  state.appreciationQueue = PARTICIPANTS.filter(p => p.id !== state.currentUserId).map(p => p.id);
+  state.appreciationIndex = 0;
+  if (state.appreciationQueue.length === 0){
+    // only one participant in the whole team — skip straight to reveal
+    goToReveal();
+    return;
+  }
+  showScreen('screen-appreciate');
+  renderAppreciationStep();
+}
+
+function renderAppreciationStep(){
+  const targetId = state.appreciationQueue[state.appreciationIndex];
+  const target = PARTICIPANTS.find(p => p.id === targetId);
+  document.getElementById('appreciateTitle').textContent = `When working with ${target.name}, which three strengths naturally come to mind?`;
+  document.getElementById('appreciateProgress').textContent = `Teammate ${state.appreciationIndex + 1} of ${state.appreciationQueue.length}`;
+  state.appreciationSelection = new Set();
+  buildPicker({
+    gridEl: document.getElementById('appreciatePacketGrid'),
+    hintEl: document.getElementById('appreciateHint'),
+    basketEl: document.getElementById('appreciateBasket'),
+    basketEmptyEl: document.getElementById('appreciateBasketEmpty'),
+    continueBtn: document.getElementById('appreciateContinueBtn'),
+    selectionSet: state.appreciationSelection,
+    maxCount: 3,
+  });
+}
+
+function submitAppreciationStep(){
+  const targetId = state.appreciationQueue[state.appreciationIndex];
+  const g = state.garden[targetId];
+  state.appreciationSelection.forEach(id => {
+    g.received[id] = (g.received[id] || 0) + 1;
+  });
+  state.appreciationIndex++;
+  if (state.appreciationIndex < state.appreciationQueue.length){
+    renderAppreciationStep();
+  } else {
+    goToReveal();
+  }
+}
+
+/* ---------------- REVEAL SEQUENCE ---------------- */
+
+function goToReveal(){
+  showScreen('screen-reveal');
+  const msgEl = document.getElementById('revealMessage');
+  const gardenHolder = document.getElementById('revealGardenHolder');
+  const actions = document.getElementById('revealActions');
+  msgEl.textContent = '';
+  msgEl.classList.remove('show');
+  gardenHolder.innerHTML = '';
+  gardenHolder.classList.remove('show');
+  actions.style.display = 'none';
+
+  const plants = plantsForParticipant(state.currentUserId).filter(p => p.count > 0);
+  const rand = seededRandom(hashStr(state.currentUserId) + Date.now() % 1000);
+  const messages = plants.slice(0, 5).map(p => {
+    const t = QUOTE_TEMPLATES[Math.floor(rand()*QUOTE_TEMPLATES.length)];
+    return t(p.strength.label);
+  });
+  if (messages.length === 0){
+    messages.push("Your garden is quiet for now — that's alright. Every garden starts with bare soil.");
+  }
+
+  let delay = 2000; // blank pause before anything happens
+  messages.forEach((m, i) => {
+    setTimeout(() => {
+      msgEl.textContent = m;
+      msgEl.classList.add('show');
+    }, delay);
+    delay += 1500;
+    setTimeout(() => {
+      msgEl.classList.remove('show');
+    }, delay - 300);
+    delay += 300;
+  });
+
+  setTimeout(() => {
+    renderGardenSVG(state.currentUserId, gardenHolder);
+    gardenHolder.classList.add('show');
+    actions.style.display = 'flex';
+  }, delay + 300);
+}
+
+/* ---------------- REFLECTION SCREEN ---------------- */
+
+function renderReflectionScreen(){
+  const mount = document.getElementById('reflectionGardenMount');
+  mount.innerHTML = `
+    <div class="card garden-card">
+      <div class="garden-card-header">
+        <div class="avatar" style="background:${avatarColor(state.currentUserId)}">${initials(PARTICIPANTS.find(p=>p.id===state.currentUserId).name)}</div>
+        <div>
+          <div class="p-name">${PARTICIPANTS.find(p=>p.id===state.currentUserId).name}'s garden</div>
+        </div>
+      </div>
+      <div class="garden-svg-wrap" id="reflectionSvgMount"></div>
+    </div>
+  `;
+  renderGardenSVG(state.currentUserId, document.getElementById('reflectionSvgMount'));
+
+  const plants = plantsForParticipant(state.currentUserId);
+  const blooming = plants.filter(p => !p.inAspiration && p.count > 0).sort((a,b) => b.count - a.count).slice(0,3);
+  const hopes = plants.filter(p => p.inAspiration);
+
+  const card = document.createElement('div');
+  card.className = 'card reflection-card';
+  card.innerHTML = `
+    <span class="reflection-tag">Growing beautifully</span>
+    <ul class="reflection-list">
+      ${blooming.length ? `<li>Your teammates frequently experience your <strong>${blooming.map(b=>b.strength.label).join(', ')}</strong>.</li>` : `<li>Your garden is just beginning to sprout — teammates are still discovering your strengths.</li>`}
+      ${hopes.length ? `<li>You hope to grow <strong>${hopes.map(h=>h.strength.label).join(', ')}</strong>.</li>` : ''}
+    </ul>
+    <p style="margin-top:14px; color:var(--ink-soft); font-size:14px;">Your garden already has strong roots.</p>
+  `;
+  mount.appendChild(card);
+}
+
+/* ---------------- GARDEN FOREST (BONUS) ---------------- */
+
+/**
+ * Builds one small, self-contained "patch" illustration for a single strength:
+ * 1-3 flowers (more flowers = more teammates noticed it), sitting on their own
+ * little strip of soil, sized to a fixed viewBox so it never collides with
+ * its neighbors. The label lives in the HTML underneath the SVG, not inside
+ * it, so long words simply wrap instead of overlapping other flowers.
+ */
+function patchSVG(strength, totalCount){
+  const species = speciesFor(strength.id);
+  const stage = stageForCount(totalCount);
+  const scale = (STAGE_SCALE[stage] || 0.6) * 0.85;
+  const flowerCount = totalCount >= 8 ? 3 : (totalCount >= 4 ? 2 : 1);
+  const positions = { 1:[55], 2:[38,72], 3:[24,55,86] }[flowerCount];
+  const soilY = 84;
+  const phrase = totalCount >= 8 ? 'Many teammates across the team' : (totalCount >= 4 ? 'Several teammates across the team' : 'A few teammates across the team');
+  const label = `${strength.label}. ${phrase} have planted this for one another.`;
+
+  let svg = `<svg viewBox="0 0 110 100" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<line x1="6" y1="${soilY}" x2="104" y2="${soilY}" stroke="#E4DFD3" stroke-width="2"/>`;
+  positions.forEach((cx, i) => {
+    const jitter = 0.9 + ((hashStr(strength.id + i) % 20) / 100); // subtle organic size variation
+    svg += plantMarkup(cx, soilY, scale * jitter, species, 'wildflower', stage, strength.id + i);
+  });
+  svg += `</svg>`;
+  return { svg, label };
+}
+
+function renderForestScreen(){
+  const mount = document.getElementById('forestMount');
+
+  // Aggregate total received seeds per strength across the whole team
+  const totals = {};
+  STRENGTHS.forEach(s => totals[s.id] = 0);
+  Object.values(state.garden).forEach(g => {
+    Object.entries(g.received).forEach(([id, c]) => { totals[id] += c; });
+  });
+  // Fixed catalog order — never sorted by count, so no strength reads as "winning."
+  const present = STRENGTHS.filter(s => totals[s.id] > 0);
+
+  const grid = document.createElement('div');
+  grid.className = 'forest-grid';
+
+  if (present.length === 0){
+    mount.innerHTML = `<p style="color:var(--ink-soft); font-size:14px; padding:20px;">The meadow is quiet for now — plant a few seeds for your teammates and come back.</p>`;
+    return;
+  }
+
+  present.forEach((s, i) => {
+    const { svg, label } = patchSVG(s, totals[s.id]);
+    const patch = document.createElement('div');
+    patch.className = 'forest-patch';
+    patch.setAttribute('tabindex', '0');
+    patch.setAttribute('role', 'img');
+    patch.setAttribute('aria-label', label);
+    patch.setAttribute('data-tip', label);
+    patch.style.animation = `fadeInUp 600ms ${(i * 60)}ms both`;
+    patch.innerHTML = `${svg}<span class="patch-label">${s.label}</span>`;
+    grid.appendChild(patch);
+  });
+
+  mount.innerHTML = '';
+  mount.appendChild(grid);
+  wireTooltips(mount, '.forest-patch');
+}
+
+/* ---------------- 8. NAVIGATION + EVENT WIRING ---------------- */
+
+function resetAll(){
+  state.currentUserId = null;
+  state.selfSelection = new Set();
+  state.appreciationQueue = [];
+  state.appreciationIndex = 0;
+  state.appreciationSelection = new Set();
+  state.garden = buildMockGarden(PARTICIPANTS);
+  document.getElementById('setupContinueBtn').disabled = true;
+  renderParticipantGrid();
+  seedJsonEditor();
+  showScreen('screen-landing');
+}
+
+document.getElementById('beginBtn').addEventListener('click', () => {
+  showScreen('screen-setup');
+});
+
+document.getElementById('setupContinueBtn').addEventListener('click', () => {
+  if (!state.currentUserId) return;
+  showScreen('screen-self');
+  initSelfScreen();
+});
+
+document.getElementById('applyJsonBtn').addEventListener('click', () => {
+  const msgEl = document.getElementById('jsonMsg');
+  try {
+    const parsed = JSON.parse(document.getElementById('jsonInput').value);
+    if (!Array.isArray(parsed) || parsed.some(p => !p.id || !p.name)){
+      throw new Error('Roster must be an array of objects with at least "id" and "name".');
+    }
+    PARTICIPANTS = parsed.map(p => ({ id: String(p.id), name: String(p.name), role: p.role ? String(p.role) : '' }));
+    state.currentUserId = null;
+    document.getElementById('setupContinueBtn').disabled = true;
+    state.garden = buildMockGarden(PARTICIPANTS);
+    renderParticipantGrid();
+    msgEl.textContent = 'Roster updated.';
+    msgEl.className = 'json-msg success';
+  } catch (err){
+    msgEl.textContent = 'That JSON needs a small fix: ' + err.message;
+    msgEl.className = 'json-msg error';
+  }
+});
+
+document.getElementById('selfContinueBtn').addEventListener('click', () => {
+  if (state.selfSelection.size !== 3) return;
+  state.garden[state.currentUserId].aspirations = [...state.selfSelection];
+  beginAppreciationPhase();
+});
+
+document.getElementById('appreciateContinueBtn').addEventListener('click', () => {
+  if (state.appreciationSelection.size !== 3) return;
+  submitAppreciationStep();
+});
+
+document.getElementById('revealContinueBtn').addEventListener('click', () => {
+  showScreen('screen-reflection');
+  renderReflectionScreen();
+});
+
+document.getElementById('forestBtn').addEventListener('click', () => {
+  showScreen('screen-forest');
+  renderForestScreen();
+});
+
+document.getElementById('backToReflectionBtn').addEventListener('click', () => {
+  showScreen('screen-reflection');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  resetAll();
+});
+
+/* ---------------- 9. INIT ---------------- */
+
+resetAll();
+</script>
+</body>
+</html>
